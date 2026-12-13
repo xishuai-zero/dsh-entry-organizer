@@ -10,7 +10,7 @@ npm test
 npm pack --dry-run
 ```
 
-预期：语法检查通过；**38 个测试全过**（10 纯函数/存储 + 28 mini-DOM 集成与组件）；tarball 只包含 `index.js`、`client.js`、`cordis.patch.yml`、`README.md`、`LICENSE`、`package.json`。
+预期：语法检查通过；**39 个测试全过**（10 纯函数/存储 + 29 mini-DOM 集成与组件）；tarball 只包含 `index.js`、`client.js`、`cordis.patch.yml`、`README.md`、`LICENSE`、`package.json`。
 
 已核实的事实：
 
@@ -97,7 +97,7 @@ dsh plugin --profile web add dsh-entry-organizer
 1. 左侧栏出现可拖拽行；拖动行能改顺序；把行拖到顶部标签区生成标签并可用；标签拖回侧栏恢复。
 2. 「设置 → 入口编排」出现面板，能用 ↑/↓ 调整侧栏顺序与标签顺序（键盘/触屏等效路径）。
 3. 刷新后顺序保留；开两个窗口改顺序，另一个窗口会实时同步。
-4. 侧栏只出现一个「拖到这里，搬回侧栏」占位框，且位置紧挨在面板条目区之后、工作区之前。
+4. 空闲时侧栏没有「拖到这里，搬回侧栏」占位框；一开始拖动（拖顶部标签或侧栏行）就在面板条目区之后出现一个（撑满侧栏一行、文字不溢出虚线框），松手即收起。
 
 ## 6. 投稿 awesome-dsh-plugin
 

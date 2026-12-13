@@ -203,7 +203,8 @@ test('把侧栏行搬到标签行：行隐藏、注册真实 conversation.view�
   assert.equal(launcher.spec.locale, 'plugin.entryOrganizer');
 
   const placeholder = scene.nav.querySelector('[data-ea-placeholder="1"]');
-  assert.equal(placeholder.getAttribute('data-ea-show'), '1');
+  // 占位框只在拖着可搬回的标签时出现：搬移完成后空闲状态必须收起（回归：常驻虚线空位）。
+  assert.equal(placeholder.getAttribute('data-ea-show'), '0');
 
   const saved = JSON.parse(scene.storage.map.get(KEY));
   assert.equal(saved.v, 2);
@@ -219,6 +220,37 @@ test('把侧栏行搬到标签行：行隐藏、注册真实 conversation.view�
   assert.equal(launcherTab.getAttribute('data-ea-tab'), '1');
   assert.equal(launcherTab.getAttribute('data-ea-label'), '市场');
   assert.equal(launcherTab.style.order, '3');
+});
+
+test('占位框只在拖动可搬回的标签时出现（回归：空闲时侧栏常驻一条虚线空位）', async () => {
+  const scene = boot();
+  await flush();
+
+  const placeholder = scene.nav.querySelector('[data-ea-placeholder="1"]');
+  assert.equal(placeholder.getAttribute('data-ea-show'), '0', '初始状态不应显示');
+
+  // 拖动中一律出现（拖行也一样）：用户反馈过「拖起来了也没看到」，条件别收窄。
+  drag(scene.rows[1], { clientY: 10 });
+  assert.equal(placeholder.getAttribute('data-ea-show'), '1', '拖动进行中应出现占位框');
+  hover(scene.strip, { clientY: 10 });
+  drop(scene.strip, { clientY: 10 });
+  assert.equal(placeholder.getAttribute('data-ea-show'), '0', '松手后要立刻收起');
+
+  const launcherTab = scene.document.createElement('button');
+  launcherTab.setAttribute('role', 'tab');
+  launcherTab.textContent = '市场';
+  scene.strip.appendChild(launcherTab);
+  scene.controller.__reconcile();
+
+  assert.equal(placeholder.getAttribute('data-ea-show'), '0', '搬移完成后空闲状态必须收起');
+
+  drag(launcherTab, { clientY: 10 });
+  assert.equal(placeholder.getAttribute('data-ea-show'), '1', '拖着可搬回的标签时应出现投放区');
+
+  hover(placeholder, { clientY: 10 });
+  drop(placeholder, { clientY: 10 });
+  assert.equal(placeholder.getAttribute('data-ea-show'), '0', '投放结束后要立刻收起');
+  eq(scene.controller.state.moved, []);
 });
 
 test('点击启动器标签走官方链路：切回对话 + selectPanel 打开对应面板 + 出现返回浮标', async () => {

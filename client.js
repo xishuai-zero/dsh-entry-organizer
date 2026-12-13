@@ -745,8 +745,21 @@ window.__ModuleLoader__.load({
         }
         if (placeholder.parentElement !== nav) nav.appendChild(placeholder)
         placeholder.style.order = String(afterOrder)
-        placeholder.setAttribute('data-ea-show', state.moved.length > 0 || dragging !== null ? '1' : '0')
+        placeholder.setAttribute('data-ea-show', placeholderWanted() ? '1' : '0')
         return placeholder
+      }
+
+      // 占位框是「把标签拖回侧栏」的投放入口：只在插件自己的拖动进行中出现。
+      // 空闲时也常驻会白占侧栏一行（用户反馈：不拖动时那块空位一直在）。
+      // 别再加「必须是已搬入的标签」这类更窄的条件：拖动中看不到投放区比空闲时多一条更糟
+      // （用户反馈：拖起来了也没看到）。
+      function placeholderWanted() {
+        return dragging !== null
+      }
+
+      function setPlaceholderVisible(show) {
+        if (!placeholder) return
+        placeholder.setAttribute('data-ea-show', show ? '1' : '0')
       }
 
       function reconcile() {
@@ -943,7 +956,7 @@ window.__ModuleLoader__.load({
           if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move'
         } catch { /* 部分环境不允许写 dataTransfer */ }
         ;(row ?? tab).classList?.add('ea-dragging')
-        if (placeholder) placeholder.setAttribute('data-ea-show', '1')
+        setPlaceholderVisible(placeholderWanted())
       }
 
       function onDragOver(event) {
@@ -953,7 +966,7 @@ window.__ModuleLoader__.load({
           const rows = sidebarRows()
           ensurePlaceholder(rows[0]?.parentElement ?? null, 9999)
         }
-        if (placeholder) placeholder.setAttribute('data-ea-show', '1')
+        setPlaceholderVisible(placeholderWanted())
         const target = event.target
         const strip = target?.closest?.('[data-conversation-tabs]')
         if (strip) {
@@ -1081,7 +1094,7 @@ window.__ModuleLoader__.load({
         dragging = null
         clearMarkers()
         clearStrayMarkers()
-        if (placeholder) placeholder.setAttribute('data-ea-show', state.moved.length > 0 ? '1' : '0')
+        setPlaceholderVisible(false)
         reconcile()
       }
 
