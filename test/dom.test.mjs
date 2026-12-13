@@ -230,10 +230,13 @@ test('点击启动器标签走官方链路：切回对话 + selectPanel 打开�
   drop(scene.strip, { clientY: 10 });
 
   const launcher = scene.state.registered.find(record => record.spec.name === 'conversation.view');
+  let resets = 0;
+  scene.tabs[0].addEventListener('click', () => { resets += 1; });
   launcher.Component();
 
-  // 打开面板前先把会话视图复位到「对话」：假 ctx 把这一步记成 selectPanel(null)，随后才打开目标面板。
-  eq(scene.state.selected, [null, 'dsh-market']);
+  // 打开面板前先点宿主固定首位的「对话」标签复位视图，随后才打开目标面板。
+  eq(resets, 1);
+  eq(scene.state.selected, ['dsh-market']);
   assert.equal(scene.controller.chip, true);
 
   // 面板打开后官方行带 aria-current="page"，但该行已被搬走 → 浮标保持可见
@@ -242,7 +245,7 @@ test('点击启动器标签走官方链路：切回对话 + selectPanel 打开�
   assert.equal(scene.controller.chip, true);
 
   scene.controller.returnToConversation();
-  eq(scene.state.selected, [null, 'dsh-market', null]);
+  eq(scene.state.selected, ['dsh-market', null]);
   assert.equal(scene.controller.chip, false);
 });
 
@@ -697,9 +700,13 @@ test('打开搬入标签前先把会话视图复位到「对话」（回归：�
 
   const launcher = scene.state.registered.find(record => record.spec.name === 'conversation.view');
   const openView = [];
+  let resets = 0;
+  scene.tabs[0].addEventListener('click', () => { resets += 1; });
   launcher.Component({ openView: viewId => openView.push(viewId) });
   await flush();
 
-  eq(openView, ['chat']);
+  // props.openView 在 0.3.0 会被静默拦掉，主路径不再依赖它；复位由点「对话」标签完成。
+  eq(openView, []);
+  eq(resets, 1);
   eq(scene.state.selected, ['dsh-market']);
 });

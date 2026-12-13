@@ -14,8 +14,8 @@ npm pack --dry-run
 
 已核实的事实：
 
-- npm 包已发布 `0.1.1`（2026-10-30），`dist-tags.latest` 指向 `0.1.1`；`0.1.0` 仍可安装。
-- 本机宿主版本 0.2.1-rc.5，满足 `engines.dsh: ">=0.2.1-rc.5"`。
+- npm 包已发布 `0.1.1`（2026-10-30），`dist-tags.latest` 指向 `0.1.1`；`0.1.0` 仍可安装。`0.1.2` 目前只发 GitHub Release，npm 等凭据确认后再补。
+- 本机宿主已升级到 0.3.0-rc.1，满足 `engines.dsh: ">=0.2.1-rc.5"`。
 - 零依赖、无构建步骤，安装不需要 `allowBuilds` 构建授权。
 - `package.json` 的 `publishConfig.registry` 已固定为官方 registry；若 npm CLI 的全局 registry 被镜像覆盖，发布时仍要显式带 `--registry=https://registry.npmjs.org/`（镜像只读，不能发布）。
 
@@ -40,7 +40,7 @@ npm pack --dry-run
 ```sh
 git init -b main
 git add -A
-git commit -m "feat: dsh-entry-organizer v0.1.1"
+git commit -m "fix: reset conversation view before opening panel (v0.1.2)"
 git remote add origin https://github.com/xishuai-zero/dsh-entry-organizer.git
 git push -u origin main
 ```
@@ -52,15 +52,15 @@ git push -u origin main
 ## 3. 打 tag 触发 Release
 
 ```sh
-git tag -a v0.1.1 -m "dsh-entry-organizer v0.1.1"
-git push origin v0.1.1
+git tag -a v0.1.2 -m "dsh-entry-organizer v0.1.2"
+git push origin v0.1.2
 ```
 
 `.github/workflows/release.yml` 会先校验 **tag 与 `package.json` 版本一致**、跑 `npm run check` 与 `npm test`，然后 `npm pack` 并用 `gh release create` 创建 GitHub Release。任何一步失败都不会产出资产。
 
 完成后确认资产 URL —— 它已写进 awesome 条目：
 
-<https://github.com/xishuai-zero/dsh-entry-organizer/releases/download/v0.1.1/dsh-entry-organizer-0.1.1.tgz>
+<https://github.com/xishuai-zero/dsh-entry-organizer/releases/download/v0.1.2/dsh-entry-organizer-0.1.2.tgz>
 
 ## 4. 发布 npm
 
@@ -84,7 +84,7 @@ npm view dsh-entry-organizer version --registry=https://registry.npmjs.org/
 
 ```sh
 # 从 GitHub 源（不等 npm 也能验）
-dsh plugin --profile web add github:xishuai-zero/dsh-entry-organizer#v0.1.1
+dsh plugin --profile web add github:xishuai-zero/dsh-entry-organizer#v0.1.2
 
 # 从 npm
 dsh plugin --profile web add dsh-entry-organizer
@@ -125,6 +125,7 @@ dsh plugin --profile web add dsh-entry-organizer
 | --- | --- | --- | --- |
 | 0.1.0 | 2026-10-30 | ✅ `dsh-entry-organizer@0.1.0` | ✅ `v0.1.0` |
 | 0.1.1 | 2026-10-30 | ✅ `dsh-entry-organizer@0.1.1` | ✅ `v0.1.1` |
+| 0.1.2 | 2026-12-13 | ⏳ 未发布（凭据待确认） | ✅ `v0.1.2` |
 
 三条产物指纹一致（2026-10-30 核验）：本地 `npm pack`、npm registry tarball、GitHub Release 资产 sha256 均为 `c3aaaf9201ae67555e2867da3845b7ee71bd7f9dd9aa960ac674333565926561`（25,860 B）。
 

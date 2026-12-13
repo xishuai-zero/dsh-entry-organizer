@@ -13,8 +13,11 @@
  *     `order` 是纯视觉重排，官方状态（选中态 / pin 状态 / 溢出分组）一律不动。
  *   - 跨区不重建别人的组件（渲染器只允许在声明 slot 的条目里渲染子 slot），
  *     而是用 `ctx.slots.register({ name: 'conversation.view', ... })` 动态注册一个
- *     真实 View 标签；点该标签时组件挂载，先 `openView('chat')` 把视图状态切回对话，
- *     再用 `ctx.layout.selectPanel(id)` 打开面板 —— 和点侧栏行完全同一条官方链路。
+ *     真实 View 标签；点该标签时组件挂载，先点宿主固定首位的「对话」标签把当前视图
+ *     复位（走宿主自己的 selectView('chat')），再用 `ctx.layout.selectPanel(id)` 打开
+ *     面板 —— 和点侧栏行完全同一条官方链路。不能改用 `props.openView('chat')`：宿主
+ *     0.3.0 起该调用会被视图注册表的 accepts 守卫静默拦掉，视图留在启动器上会导致
+ *     「返回对话」关闭面板后又被重新打开（死循环）。
  *   - 回程入口：被搬走的面板处于打开状态时，`shell.overlay` 里浮出一个「返回对话」按钮，
  *     点击走 `ctx.layout.selectPanel(null)`。
  *   - 状态（顺序 + 搬移集合）存 localStorage，重启后仍在；插件重载不会丢。
@@ -117,22 +120,29 @@ window.__ModuleLoader__.load({
   cursor: pointer;
 }
 .ea-menu-row:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(127, 127, 127, 0.14)); }
+/* 占位框是脱离拖拽就不该存在的投放入口：横向撑满侧栏一行，文字单行截断，
+   免得窄容器里 9 个中文字被挤到虚线框外（回归：文字左右溢出色框）。 */
 .ea-placeholder {
   display: none;
   box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
   min-height: 34px;
   margin-block: 2px;
+  padding-inline: 10px;
   border: 1px dashed var(--dsw-alias-border-l3, var(--dsw-alias-border-l4));
   border-radius: var(--dsw-radius-md);
-  align-items: center;
-  justify-content: center;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: center;
   font-size: 12px;
-  line-height: 16px;
+  line-height: 34px;
   color: var(--dsw-alias-label-tertiary);
   background: transparent;
   user-select: none;
 }
-.ea-placeholder[data-ea-show="1"] { display: flex; }
+.ea-placeholder[data-ea-show="1"] { display: block; }
 .ea-placeholder.ea-drop-strip { box-shadow: none; border-color: var(--dsw-alias-state-business-primary); color: var(--dsw-alias-state-business-primary); }
 .ea-chip {
   position: fixed;
@@ -561,21 +571,11 @@ window.__ModuleLoader__.load({
       async function launch(label, props) {
         const entry = movedEntry(label)
         if (!entry) return
-        // conversation.view 的选中态由宿主 conversation store 持久化：点搬入标签后要先把当前视图
-        // 切回「对话」，否则打开面板后用户点「返回对话」，宿主会以这个启动器视图重新挂载 →
-        // 启动器再次打开面板，形成打不开对话的死循环。
-        const openView = props?.openView ?? props?.setView ?? null
-        let switched = false
-        if (typeof openView === 'function') {
-          try {
-            openView('chat')
-            switched = true
-          } catch (error) {
-            recordError(error)
-          }
-        }
-        // 拿不到 openView 时退回点固定首位「对话」标签（会走宿主的 selectView('chat') 复位）。
-        if (!switched && typeof launchSwitcher === 'function' && tabButtons().length > 0) {
+        // 选中态由宿主 conversation store 持久化：打开面板之前先把当前视图复位到「对话」，
+        // 否则用户点「返回对话」关掉面板后，宿主会以这个启动器视图重新挂载 → 启动器再次
+        // 打开面板，形成打不开对话的死循环。不依赖 props.openView：0.3.0 起它会被宿主
+        // 视图注册表的 accepts 守卫静默拦掉（不抛错），退回点标签才是各版本都可靠的路径。
+        if (typeof launchSwitcher === 'function') {
           try { launchSwitcher() } catch (error) { recordError(error) }
         }
         const id = panelIdFor(label)
@@ -1098,18 +1098,22 @@ window.__ModuleLoader__.load({
         mounted = true
         viewSlotReady = false
         launchers.clear()
-        // 视图状态切回对话：优先走官方 layout API（不依赖标签顺序），失败再点第一个标签兜底。
+        // 把宿主持久化的会话视图复位到「对话」：点固定首位的「对话」标签，走宿主自己的
+        // selectView('chat')（activateView + setView）。不能只调 `selectPanel(null)`——
+        // 那只是关面板，视图仍停在启动器上，关闭后又被重新挂载。
         launchSwitcher = () => {
+          const tabs = tabButtons()
+          if (tabs.length > 0) {
+            tabs[0].click()
+            return
+          }
           if (ctx?.layout?.selectPanel) {
             try {
               ctx.layout.selectPanel(null)
-              return
             } catch (error) {
               recordError(error)
             }
           }
-          const tabs = tabButtons()
-          if (tabs.length > 0) tabs[0].click()
         }
       }
 

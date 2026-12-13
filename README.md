@@ -26,13 +26,13 @@
 dsh plugin --profile web add dsh-entry-organizer
 
 # 2) 从 GitHub 源码（按 tag 固定版本）
-dsh plugin --profile web add github:xishuai-zero/dsh-entry-organizer#v0.1.1
+dsh plugin --profile web add github:xishuai-zero/dsh-entry-organizer#v0.1.2
 
 # 3) 从 GitHub Release 的预构建 tarball
-dsh plugin --profile web add https://github.com/xishuai-zero/dsh-entry-organizer/releases/download/v0.1.1/dsh-entry-organizer-0.1.1.tgz
+dsh plugin --profile web add https://github.com/xishuai-zero/dsh-entry-organizer/releases/download/v0.1.2/dsh-entry-organizer-0.1.2.tgz
 ```
 
-已发布：npm [`dsh-entry-organizer`](https://www.npmjs.com/package/dsh-entry-organizer) · GitHub Releases [`v0.1.1`](https://github.com/xishuai-zero/dsh-entry-organizer/releases/tag/v0.1.1)。
+已发布：npm [`dsh-entry-organizer`](https://www.npmjs.com/package/dsh-entry-organizer)（最新 `0.1.1`）· GitHub Releases [`v0.1.2`](https://github.com/xishuai-zero/dsh-entry-organizer/releases/tag/v0.1.2)。
 
 > `web` 是市场里通用的 profile 名；桌面版等安装的 profile 名可能不同（本机桌面版为 `desktop`）。不确定时用 `dsh plugin --help` 或官方文档确认，把 `--profile web` 换成你的 profile 即可。
 
@@ -41,6 +41,8 @@ dsh plugin --profile web add https://github.com/xishuai-zero/dsh-entry-organizer
 **从旧名升级**：v0.1.0 之前的包名是 `dsh-entry-arrange`。升级到本包后，首次加载会读取旧键 `dsh.entry-arrange.v1` 并迁移到新键 `dsh.entry-organizer.v1`，已有的顺序与搬移不会丢；旧键保留不删。
 
 **升级到 0.1.1**：存储结构从 v1 升级到 v2（排序键由「显示文案」改为稳定的 panel/view id），首次加载自动迁移并回写，不需要手动清 `localStorage`；旧结构里的顺序会被完整保留。
+
+**升级到 0.1.2**：修复在 DSH 0.3.0 上「返回对话」点不掉面板的问题（宿主 `openView('chat')` 被静默拦截，改为点宿主「对话」标签复位视图）。只换 `client.js`，存储与行为不变。
 
 ## 已知限制
 
